@@ -1,0 +1,37 @@
+[
+    {
+        "id": 1,
+        "name": "João Paulo Maia",
+        "email": "jp@site.com",
+        "password": "jp123",
+        "active": true
+    },
+    {
+        "id": 2,
+        "name": "Tiago França",
+        "email": "tf@site.com",
+        "password": "tf123",
+        "active": true
+    },
+    {
+        "id": 3,
+        "name": "Pedro Henrique",
+        "email": "ph@site.com",
+        "password": "ph123",
+        "active": false
+    },
+    {
+        "id": 4,
+        "name": "Joana Silva",
+        "email": "js@site.com",
+        "password": "js123",
+        "active": true
+    },
+    {
+        "id": 5,
+        "name": "Franciele Silva Maia",
+        "email": "fs@site.com",
+        "password": "fs123",
+        "active": true
+    }
+]

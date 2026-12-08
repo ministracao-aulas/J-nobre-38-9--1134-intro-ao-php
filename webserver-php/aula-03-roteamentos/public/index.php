@@ -18,6 +18,8 @@ ou mais completo:
 http://127.0.0.1:8000/paginas/contato?assunto=financeiro&plano=max
 */
 
+require __DIR__ . '/../functions/global.php';
+
 $path = urldecode(
     parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? ''
 ) ?: '/';
@@ -47,13 +49,14 @@ $pastaDePaginas = realpath(__DIR__ . '/../paginas');
 $obterArquivoDaPagina = fn (string $arquivo) => "{$pastaDePaginas}/{$arquivo}";
 $paginaErro404 = $obterArquivoDaPagina('erros/404.php');
 
-// GET, POST, PATCH/PUT, OPTION, DELETE
+// GET, POST, PATCH/PUT, OPTIONS, DELETE
 $rotas = [
     'GET:' . '/' => $obterArquivoDaPagina('home-com-outro-nome.php'),
     'GET:' . '/home' => $obterArquivoDaPagina('home-com-outro-nome.php'),
     'GET:' . '/paginas/contato' => $obterArquivoDaPagina('contato.php'),
     'GET:' . '/sobre' => $obterArquivoDaPagina('pagina-sobre.php'),
-    'GET:' . '/usuarios' => $obterArquivoDaPagina('lista-usuarios.php'),
+    'GET:' . '/usuarios' => $obterArquivoDaPagina('usuarios/lista-usuarios.php'),
+    'GET:' . '/usuarios/show' => $obterArquivoDaPagina('usuarios/mostra-usuario.php'),
     'POST:' . '/usuarios' => $obterArquivoDaPagina('cadastrar-usuario.php'),
     'DELETE:' . '/usuarios' => $obterArquivoDaPagina('deleta-um-usuario.php'),
     'PUT:' . '/usuarios' => $obterArquivoDaPagina('atualiza-um-usuario.php'),
