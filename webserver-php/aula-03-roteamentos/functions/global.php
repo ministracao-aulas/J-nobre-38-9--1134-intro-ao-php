@@ -13,6 +13,10 @@ if (!function_exists('validateValue')) {
             default => FILTER_DEFAULT,
         };
 
+        if (in_array($filterFlag, [FILTER_VALIDATE_INT, FILTER_VALIDATE_FLOAT], true)) {
+            $value = is_scalar($value) ? $value - 0: $value;
+        }
+
         $value = filter_var($value, $filterFlag, FILTER_NULL_ON_FAILURE);
 
         if (!is_null($value)) {
@@ -31,10 +35,27 @@ if (!function_exists('validateValue')) {
     }
 }
 
+if (!function_exists('requestJsonBody')) {
+    /**
+     * function requestJsonBody
+     *
+     * @param bool|null $associative
+     * @return mixed
+     */
+    function requestJsonBody(bool|null $associative = true): mixed
+    {
+        $requestData = file_get_contents('php://input');
+        $requestData = json_validate($requestData) ? json_decode($requestData, $associative) : [];
+
+        return $requestData;
+    }
+}
+
 if (!function_exists('requestInput')) {
     function requestInput(?string $key = null, mixed $default = null, null|int|string $type = null)
     {
         $request = array_merge(
+            (array) requestJsonBody(true),
             $_REQUEST ?? [],
             $_POST ?? [],
             $_GET ?? [],
@@ -51,5 +72,71 @@ if (!function_exists('requestInput')) {
         }
 
         return validateValue($value, $type, $default);
+    }
+}
+
+if (!function_exists('responseHeaders')) {
+    /**
+     * function responseHeaders
+     *
+     * @param array $headers
+     * @param bool $replace = true,
+     * @param int $responseCode = 0
+     *
+     * @return void
+     */
+    function responseHeaders(
+        array $headers = [],
+        bool $replace = true,
+        int $responseCode = 0,
+    ): void {
+        if (headers_sent()) {
+            return;
+        }
+
+        $headers = array_filter($headers, 'is_scalar');
+
+        foreach ($headers as $key => $value) {
+            $key = trim(strval($key)) ? trim(strval($key)) : null;
+            $value = trim(strval($value)) ? trim(strval($value)) : null;
+
+            if (!$key || !$value) {
+                continue;
+            }
+
+            header(
+                "{$key}:{$value}",
+                replace: $replace,
+                response_code: $responseCode
+            );
+        }
+    }
+}
+
+if (!function_exists('responseJson')) {
+    /**
+     * function responseJson
+     *
+     * @param mixed $data
+     * @param int|null $status
+     * @param array $headers
+     *
+     * @return void
+     */
+    function responseJson(
+        mixed $data,
+        int|null $status = 200,
+        array $headers = [],
+    ): void {
+        if (!headers_sent()) {
+            $status = filter_var($status, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? 200;
+            $status = $status >= 100 && $status <= 550 ? $status : 200;
+            http_response_code($status);
+        }
+
+        responseHeaders($headers);
+
+        echo json_encode($data, 64 | 256 | 512);
+        die;
     }
 }
