@@ -1,0 +1,35 @@
+### detalhe #1
+curl -XGET http://localhost:8000/usuarios/show?id=5
+
+### detalhe #2
+GET http://localhost:8000/usuarios/show?id=5
+
+# ### Não implementada
+# curl -XPOST http://localhost:8000/usuarios/show?id=5
+
+### Atualiza
+PUT http://localhost:8000/usuarios?id=50
+Content-Type: application/json
+Accept: application/json
+
+{
+    "email": "fran123@gmail.com",
+    "active": true
+}
+
+### Cadastra
+POST http://localhost:8000/usuarios
+Content-Type: application/json
+Accept: application/json
+
+{
+    "name": "Mary Jane",
+    "email": "mary@gmail.com",
+    "password": "mary@senha",
+    "active": true
+}
+
+### Deleta usuário
+DELETE http://localhost:8000/usuarios?id=09211203
+Meu-Header-Na-Request: valor do meu header
+Authorization: Basic algumTokenAqui

@@ -11,19 +11,21 @@ $filterActive = requestInput('active', type: 'bool', default: true);
 $filterEmail = requestInput('email', type: 'string');
 
 $usuarios = array_filter($usuarios, function($usuario) use ($filterActive, $filterName, $filterEmail) {
-    if (!is_null($filterActive)) {
-        return ($usuario['active'] ?? false) === filter_var($filterActive, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+    $result = true;
+
+    if ($result && !is_null($filterActive)) {
+        $result = ($usuario['active'] ?? false) === validateValue($filterActive, FILTER_VALIDATE_BOOLEAN);
     }
 
-    if ($filterName && !is_null($filterName)) {
-        return str_contains(strtolower($usuario['name'] ?? ''), filter_var(strtolower($filterName), FILTER_DEFAULT, FILTER_NULL_ON_FAILURE));
+    if ($result && $filterName && !is_null($filterName)) {
+        $result = str_contains(strtolower($usuario['name'] ?? ''), validateValue(strtolower($filterName), FILTER_DEFAULT));
     }
 
-    if ($filterEmail) {
-        return str_contains(strtolower($usuario['email'] ?? ''), strtolower($filterEmail));
+    if ($result && $filterEmail) {
+        $result = str_contains(strtolower($usuario['email'] ?? ''), strtolower($filterEmail));
     }
 
-    return $usuario;
+    return $result;
 }, $mode = 0);
 
 echo json_encode($usuarios, 64|256|512);

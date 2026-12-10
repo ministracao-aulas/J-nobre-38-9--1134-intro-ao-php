@@ -20,9 +20,9 @@ http://127.0.0.1:8000/paginas/contato?assunto=financeiro&plano=max
 
 require __DIR__ . '/../functions/global.php';
 
-$path = urldecode(
+$path = rtrim(urldecode(
     parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? ''
-) ?: '/';
+), '/') ?: '/';
 
 if (php_sapi_name() === 'cli-server') {
     $file = __DIR__ . $path;
@@ -57,13 +57,18 @@ $rotas = [
     'GET:' . '/sobre' => $obterArquivoDaPagina('pagina-sobre.php'),
     'GET:' . '/usuarios' => $obterArquivoDaPagina('usuarios/lista-usuarios.php'),
     'GET:' . '/usuarios/show' => $obterArquivoDaPagina('usuarios/mostra-usuario.php'),
-    'POST:' . '/usuarios' => $obterArquivoDaPagina('cadastrar-usuario.php'),
-    'DELETE:' . '/usuarios' => $obterArquivoDaPagina('deleta-um-usuario.php'),
-    'PUT:' . '/usuarios' => $obterArquivoDaPagina('atualiza-um-usuario.php'),
-    'PATCH:' . '/usuarios' => $obterArquivoDaPagina('atualiza-um-usuario.php'),
+    'POST:' . '/usuarios' => $obterArquivoDaPagina('usuarios/cadastra-usuario.php'),
+    'DELETE:' . '/usuarios' => $obterArquivoDaPagina('usuarios/deleta-usuario.php'),
+    'PUT:' . '/usuarios' => $obterArquivoDaPagina('usuarios/atualiza-usuario.php'),
+    'PATCH:' . '/usuarios' => $obterArquivoDaPagina('usuarios/atualiza-usuario.php'),
 ];
 
 $metodoEPath = "{$metodoHttp}:{$path}";
 $arquivoDaPagina = $rotas[$metodoEPath] ?? $paginaErro404;
+
+responseHeaders([
+    'X-Response-Time' => strval(time()),
+    'X-Response-Date' => strval(date('c')),
+]);
 
 require $arquivoDaPagina;
